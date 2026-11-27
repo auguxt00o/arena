@@ -1,0 +1,492 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arena de Combate</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #101018;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    padding: 25px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    color: #b58aff;
+    margin-bottom: 8px;
+}
+
+.subtitulo {
+    text-align: center;
+    color: #888;
+    margin-bottom: 35px;
+}
+
+.arena {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 20px;
+    background: #191923;
+    border: 1px solid #343444;
+    border-radius: 15px;
+    padding: 35px 15px;
+}
+
+.personagem {
+    width: 40%;
+    text-align: center;
+}
+
+.avatar {
+    font-size: 75px;
+    margin-bottom: 15px;
+    transition: .2s;
+}
+
+.nome {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.vida-fundo {
+    background: #353540;
+    height: 13px;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.vida {
+    height: 100%;
+    width: 100%;
+    background: #a855f7;
+    transition: width .4s;
+}
+
+.status {
+    color: #aaa;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.vs {
+    font-size: 25px;
+    color: #a855f7;
+    font-weight: bold;
+}
+
+.acoes {
+    margin-top: 30px;
+}
+
+.acoes h2 {
+    font-size: 19px;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.botoes {
+    display: flex;
+    gap: 12px;
+}
+
+button {
+    flex: 1;
+    padding: 17px 8px;
+    border: 1px solid #454553;
+    border-radius: 10px;
+    background: #22222e;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover:not(:disabled) {
+    background: #39304c;
+    border-color: #b58aff;
+    transform: translateY(-3px);
+}
+
+button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+button span {
+    display: block;
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+#mensagem {
+    text-align: center;
+    color: #c9a9ff;
+    font-size: 17px;
+    margin: 25px 0;
+    min-height: 25px;
+}
+
+.historico {
+    background: #191923;
+    border: 1px solid #343444;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.historico h2 {
+    font-size: 17px;
+    margin-bottom: 15px;
+}
+
+#log {
+    color: #aaa;
+    font-size: 14px;
+    line-height: 1.8;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.reiniciar {
+    display: block;
+    width: 100%;
+    margin-top: 20px;
+    background: #7946ba;
+    border: none;
+}
+
+@media(max-width: 550px) {
+    .arena {
+        padding: 25px 8px;
+    }
+
+    .avatar {
+        font-size: 55px;
+    }
+
+    .botoes {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>⚔ ARENA DE COMBATE</h1>
+    <p class="subtitulo">Enfrente a inteligência artificial!</p>
+
+    <div class="arena">
+
+        <div class="personagem">
+            <div class="avatar" id="avatarJogador">🧙</div>
+            <div class="nome">Jogador</div>
+
+            <div class="vida-fundo">
+                <div class="vida" id="vidaJogador"></div>
+            </div>
+
+            <p class="status" id="statusJogador">100 / 100 HP</p>
+        </div>
+
+        <div class="vs">VS</div>
+
+        <div class="personagem">
+            <div class="avatar" id="avatarIA">🤖</div>
+            <div class="nome">IA</div>
+
+            <div class="vida-fundo">
+                <div class="vida" id="vidaIA"></div>
+            </div>
+
+            <p class="status" id="statusIA">100 / 100 HP</p>
+        </div>
+
+    </div>
+
+    <div id="mensagem">
+        Escolha sua próxima ação!
+    </div>
+
+    <div class="acoes">
+        <h2>O que você vai fazer?</h2>
+
+        <div class="botoes">
+
+            <button onclick="jogar('atacar')" id="ataque">
+                <span>⚔️</span>
+                ATACAR
+                <small>18 de dano</small>
+            </button>
+
+            <button onclick="jogar('defender')" id="defesa">
+                <span>🛡️</span>
+                DEFENDER
+                <small>Recebe 50% do dano</small>
+            </button>
+
+            <button onclick="jogar('esquivar')" id="esquiva">
+                <span>💨</span>
+                ESQUIVAR
+                <small>65% de chance de escapar</small>
+            </button>
+
+        </div>
+    </div>
+
+    <div class="historico">
+        <h2>📜 Histórico da batalha</h2>
+        <div id="log">A batalha ainda não começou...</div>
+    </div>
+
+    <button class="reiniciar" onclick="reiniciar()">
+        ↻ REINICIAR BATALHA
+    </button>
+
+</div>
+
+<script>
+
+let vidaJogador = 100;
+let vidaIA = 100;
+
+let danoJogador = 18;
+let danoIA = 15;
+
+let terminou = false;
+
+function atualizar() {
+
+    document.getElementById("vidaJogador").style.width =
+        vidaJogador + "%";
+
+    document.getElementById("vidaIA").style.width =
+        vidaIA + "%";
+
+    document.getElementById("statusJogador").innerText =
+        vidaJogador + " / 100 HP";
+
+    document.getElementById("statusIA").innerText =
+        vidaIA + " / 100 HP";
+
+}
+
+function registrar(texto) {
+
+    let log = document.getElementById("log");
+
+    log.innerHTML = texto + "<br>" + log.innerHTML;
+
+}
+
+function bloquearBotoes(valor) {
+
+    document.getElementById("ataque").disabled = valor;
+    document.getElementById("defesa").disabled = valor;
+    document.getElementById("esquiva").disabled = valor;
+
+}
+
+function jogar(escolha) {
+
+    if (terminou) return;
+
+    let acoes = ["atacar", "defender", "esquivar"];
+
+    let escolhaIA = acoes[
+        Math.floor(Math.random() * acoes.length)
+    ];
+
+    let danoNoJogador = 0;
+    let danoNaIA = 0;
+
+    let mensagem = "";
+
+    // JOGADOR ATACA
+    if (escolha === "atacar") {
+
+        if (escolhaIA === "atacar") {
+
+            danoNoJogador = danoIA;
+            danoNaIA = danoJogador;
+
+            mensagem = "Os dois atacaram! Ambos causaram dano.";
+
+        }
+
+        else if (escolhaIA === "defender") {
+
+            danoNaIA = Math.floor(danoJogador / 2);
+
+            mensagem = "Você atacou, mas a IA defendeu!";
+
+        }
+
+        else {
+
+            if (Math.random() < 0.65) {
+
+                mensagem = "A IA esquivou do seu ataque!";
+
+            } else {
+
+                danoNaIA = danoJogador;
+
+                mensagem = "A IA tentou esquivar, mas falhou!";
+
+            }
+
+        }
+
+    }
+
+    // JOGADOR DEFENDE
+    else if (escolha === "defender") {
+
+        if (escolhaIA === "atacar") {
+
+            danoNoJogador = Math.floor(danoIA / 2);
+
+            mensagem = "Você defendeu e reduziu o dano pela metade!";
+
+        }
+
+        else if (escolhaIA === "defender") {
+
+            mensagem = "Os dois ficaram na defensiva.";
+
+        }
+
+        else {
+
+            mensagem = "Você defendeu enquanto a IA esquivou.";
+
+        }
+
+    }
+
+    // JOGADOR ESQUIVA
+    else if (escolha === "esquivar") {
+
+        if (escolhaIA === "atacar") {
+
+            if (Math.random() < 0.65) {
+
+                mensagem = "Você conseguiu esquivar do ataque!";
+
+            } else {
+
+                danoNoJogador = danoIA;
+
+                mensagem = "Sua esquiva falhou! Você recebeu dano completo.";
+
+            }
+
+        }
+
+        else if (escolhaIA === "defender") {
+
+            mensagem = "Você esquivou enquanto a IA se defendeu.";
+
+        }
+
+        else {
+
+            mensagem = "Os dois tentaram esquivar!";
+
+        }
+
+    }
+
+    // APLICAR DANO
+    vidaJogador = Math.max(0, vidaJogador - danoNoJogador);
+    vidaIA = Math.max(0, vidaIA - danoNaIA);
+
+    atualizar();
+
+    document.getElementById("mensagem").innerText = mensagem;
+
+    registrar(
+        mensagem +
+        " | Você: -" + danoNoJogador +
+        " HP | IA: -" + danoNaIA + " HP"
+    );
+
+    // VERIFICAR RESULTADO
+    if (vidaJogador <= 0 && vidaIA <= 0) {
+
+        finalizar("EMPATE! Os dois foram derrotados.");
+
+    }
+
+    else if (vidaIA <= 0) {
+
+        finalizar("🏆 VOCÊ VENCEU A BATALHA!");
+
+    }
+
+    else if (vidaJogador <= 0) {
+
+        finalizar("💀 VOCÊ FOI DERROTADO!");
+
+    }
+
+}
+
+function finalizar(texto) {
+
+    terminou = true;
+
+    bloquearBotoes(true);
+
+    document.getElementById("mensagem").innerText = texto;
+
+    registrar("🏁 " + texto);
+
+}
+
+function reiniciar() {
+
+    vidaJogador = 100;
+    vidaIA = 100;
+
+    terminou = false;
+
+    atualizar();
+
+    bloquearBotoes(false);
+
+    document.getElementById("mensagem").innerText =
+        "Uma nova batalha começou!";
+
+    document.getElementById("log").innerHTML =
+        "Nova batalha iniciada!<br>";
+
+}
+
+atualizar();
+
+</script>
+
+</body>
+</html>
